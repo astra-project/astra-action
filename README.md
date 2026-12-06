@@ -29,12 +29,20 @@ breaks it, and the run's summary holds the whole report.
 
 ## The badge
 
+| The analysis is | The badge reads |
+|---|---|
+| valid | ![ASTRA passing](docs/badge-passing.svg) |
+| invalid | ![ASTRA failing](docs/badge-failing.svg) |
+
+It is the status badge of the workflow, for its last run on the default branch. Add it to the
+README of the analysis, with its repository in place of `OWNER/REPO`:
+
 ```markdown
 [![ASTRA](https://github.com/OWNER/REPO/actions/workflows/astra.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
 ```
 
-It reads `ASTRA passing` when the workflow's last run on the default branch found the analysis
-valid. The summary of a run that finds it valid gives this line with the repository filled in.
+The summary of a run that finds the analysis valid gives this line with the repository filled
+in.
 
 ## The action
 
