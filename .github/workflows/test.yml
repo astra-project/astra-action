@@ -56,3 +56,9 @@ jobs:
           test "$VALID" = true
           test "$INVALID" = false
           test "$INVALID_OUTCOME" = failure
+
+      # The README gives the badge by hand: its logo is the one the action gives.
+      - name: Check the README's badge
+        run: |
+          logo=$(base64 < badge-logo.svg | tr -d '\n' | sed 's/+/%2B/g; s|/|%2F|g; s/=/%3D/g')
+          grep --quiet --fixed-strings "logo=data:image/svg%2Bxml;base64,$logo)" README.md

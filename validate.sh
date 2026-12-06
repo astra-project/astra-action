@@ -55,12 +55,24 @@ echo "valid=$valid" >> "$GITHUB_OUTPUT"
   if $valid && [ -n "${GITHUB_WORKFLOW_REF:-}" ]; then
     # The workflow that runs this job, for a reusable workflow the one that calls it.
     workflow=${GITHUB_WORKFLOW_REF%%@*}
-    url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/${workflow##*/}"
+    workflow=${workflow##*/}
+    page="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/$workflow"
+    if [ "${ASTRA_PRIVATE_REPOSITORY:-}" = true ] || [ "$GITHUB_SERVER_URL" != https://github.com ]; then
+      # Shields.io reads no private repository: GitHub's own badge of the workflow.
+      image="$page/badge.svg"
+    else
+      # The same status, drawn by Shields.io with the ASTRA mark: badge-logo.svg is
+      # logo/astra-compact-dark.svg of astra-project/brand, without its title, description
+      # and class names.
+      logo=$(base64 < "$here/badge-logo.svg" | tr -d '\n' | sed 's/+/%2B/g; s|/|%2F|g; s/=/%3D/g')
+      image="https://img.shields.io/github/actions/workflow/status/$GITHUB_REPOSITORY/$workflow"
+      image="$image?label=ASTRA&labelColor=221F20&logo=data:image/svg%2Bxml;base64,$logo"
+    fi
     echo
     echo "<details><summary>Badge for the README</summary>"
     echo
     echo '```markdown'
-    echo "[![ASTRA]($url/badge.svg)]($url)"
+    echo "[![ASTRA]($image)]($page)"
     echo '```'
     echo
     echo "</details>"

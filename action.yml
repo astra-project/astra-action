@@ -37,5 +37,6 @@ runs:
       env:
         ASTRA_PATH: ${{ inputs.path }}
         ASTRA_TOOLS_VERSION: ${{ inputs.version }}
+        ASTRA_PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
         NO_COLOR: "1"
       run: bash "$GITHUB_ACTION_PATH/validate.sh"

@@ -34,15 +34,23 @@ breaks it, and the run's summary holds the whole report.
 | valid | ![ASTRA passing](docs/badge-passing.svg) |
 | invalid | ![ASTRA failing](docs/badge-failing.svg) |
 
-It is the status badge of the workflow, for its last run on the default branch. Add it to the
-README of the analysis, with its repository in place of `OWNER/REPO`:
+It shows the status of the workflow's last run on the default branch, drawn by
+[Shields.io](https://shields.io) with the ASTRA mark. Add it to the README of the analysis, with
+its repository in place of `OWNER/REPO`:
 
 ```markdown
-[![ASTRA](https://github.com/OWNER/REPO/actions/workflows/astra.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+[![ASTRA](https://img.shields.io/github/actions/workflow/status/OWNER/REPO/astra.yml?label=ASTRA&labelColor=221F20&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI%2BPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjFFRkU5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDI4LjNMMTMuNDUgMTEuNTNNMjMuMSAxOS42TDI4IDI4LjMiIHN0cm9rZS13aWR0aD0iMy42Ii8%2BPHBhdGggZD0iTTYuOTkgMjNMMjMuMSAxOS42IiBzdHJva2Utd2lkdGg9IjIuNyIvPjwvZz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNDMjkyNEEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI%2BPHBhdGggZD0iTTIzLjEgMTkuNkwxOC41NSAxMS41MyIgc3Ryb2tlLXdpZHRoPSIzLjYiLz48L2c%2BPGcgZmlsbD0iI0MyOTI0QSI%2BPHBhdGggZD0iTTE2IDEuMVExNi41MiA2LjM1IDIwLjcgN1ExNi41MiA3LjY1IDE2IDEyLjlRMTUuNDggNy42NSAxMS4zIDdRMTUuNDggNi4zNSAxNiAxLjFaIi8%2BPC9nPjwvc3ZnPgo%3D)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
 ```
 
 The summary of a run that finds the analysis valid gives this line with the repository filled
 in.
+
+Shields.io reads no private repository. There, use GitHub's own badge of the workflow, which
+carries GitHub's mark:
+
+```markdown
+[![ASTRA](https://github.com/OWNER/REPO/actions/workflows/astra.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+```
 
 ## The action
 
