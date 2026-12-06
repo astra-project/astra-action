@@ -69,8 +69,9 @@ GitHub serves a branch's files from a cache, so a badge can follow its run by a 
 | ![sharing: private](badges/sharing/private.svg) | It isn't public |
 | ![sharing: unknown](badges/sharing/unknown.svg) | GitHub couldn't be asked |
 
-The colours are those of the [ASTRA brand](https://github.com/astra-project/brand): gold where
-the axis is met, blue ink where it is met in part, gray where it isn't, or isn't known.
+The label has the charcoal and the mark of the [ASTRA brand](https://github.com/astra-project/brand).
+The verdict is green where the axis is met, the brand's blue ink where it is met in part, red
+where it isn't, and gray where it isn't known.
 
 ## What is verified
 

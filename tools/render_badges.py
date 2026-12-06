@@ -18,33 +18,36 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# The colours of astra-project/brand, tokens/colors.json.
+# The label and two of the levels have colours of astra-project/brand, tokens/colors.json.
+# The brand has no green and no red: the green is this action's own, at the tone of the
+# Lightcone palette, and the red is that palette's danger colour.
 GROUND = "221F20"  # dark.ground: the label, under the mark for dark grounds
-GOLD = "A67C3C"  # light.gold: the axis is met
-LINK = "4E5A70"  # light.link: it is met in part
-RULE = "4C4747"  # dark.rule: it isn't met, or isn't known
+MET = "4B7A3B"  # fern green: the axis is met
+PART = "4E5A70"  # light.link, blue ink: it is met in part
+UNMET = "A45A43"  # Lightcone wax red: it isn't met
+UNKNOWN = "4C4747"  # dark.rule: it isn't known
 
 # axis: (label, {verdict: (message, colour)}). The verdict names the file, and is the value
 # of the action's output.
 BADGES = {
-    "validity": ("ASTRA", {"valid": ("valid", GOLD), "invalid": ("invalid", RULE)}),
+    "validity": ("ASTRA", {"valid": ("valid", MET), "invalid": ("invalid", UNMET)}),
     "inputs": (
         "inputs",
         {
-            "public": ("public", GOLD),
-            "restricted": ("restricted", LINK),
-            "unavailable": ("unavailable", RULE),
-            "unknown": ("unknown", RULE),
+            "public": ("public", MET),
+            "restricted": ("restricted", PART),
+            "unavailable": ("unavailable", UNMET),
+            "unknown": ("unknown", UNKNOWN),
         },
     ),
     "sharing": (
         "sharing",
         {
-            "open": ("open", GOLD),
-            "no-license": ("no license", LINK),
-            "no-topic": ("no topic", LINK),
-            "private": ("private", RULE),
-            "unknown": ("unknown", RULE),
+            "open": ("open", MET),
+            "no-license": ("no license", PART),
+            "no-topic": ("no topic", PART),
+            "private": ("private", UNMET),
+            "unknown": ("unknown", UNKNOWN),
         },
     ),
 }
