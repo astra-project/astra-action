@@ -20,14 +20,19 @@ on:  # yamllint disable-line rule:truthy
       valid:
         description: "`true` when the analysis is valid, `false` when it breaks a MUST."
         value: ${{ jobs.verify.outputs.valid }}
-      inputs:
-        description: "Who can get the inputs: `public`, `restricted`, `unavailable` or `unknown`."
-        value: ${{ jobs.verify.outputs.inputs }}
-      sharing:
+      data:
+        description: >-
+          Who can get the content of the inputs: `public`, `restricted`, `unavailable` or
+          `unknown`.
+        value: ${{ jobs.verify.outputs.data }}
+      repo:
         description: >-
           Whether others can find and reuse the repository: `open`, `no-license`, `no-topic`,
           `private` or `unknown`.
-        value: ${{ jobs.verify.outputs.sharing }}
+        value: ${{ jobs.verify.outputs.repo }}
+      fair:
+        description: "The data and the repository in one word: `yes`, `partly`, `no` or `unknown`."
+        value: ${{ jobs.verify.outputs.fair }}
 
 # No permissions are set here: the job has those of the job that calls it. It reads the
 # contents, and writes them to publish the badges. A workflow that is called can't ask for
@@ -41,8 +46,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       valid: ${{ steps.astra.outputs.valid }}
-      inputs: ${{ steps.astra.outputs.inputs }}
-      sharing: ${{ steps.astra.outputs.sharing }}
+      data: ${{ steps.astra.outputs.data }}
+      repo: ${{ steps.astra.outputs.repo }}
+      fair: ${{ steps.astra.outputs.fair }}
 
     steps:
       # The whole history, as a rule can name any commit of it, and the submodules, as an

@@ -78,38 +78,43 @@ jobs:
         with:
           path: ${{ runner.temp }}/invalid
 
-      # The sharing is this repository's, which GitHub is asked about: any verdict but
-      # `unknown` shows that it answered.
+      # The repository is this one, which GitHub is asked about: any verdict but `unknown`
+      # shows that it answered. FAIR follows it, as the data is public.
       - name: Check the verdicts
         env:
           VALID: ${{ steps.valid.outputs.valid }}
-          VALID_INPUTS: ${{ steps.valid.outputs.inputs }}
-          VALID_SHARING: ${{ steps.valid.outputs.sharing }}
+          VALID_DATA: ${{ steps.valid.outputs.data }}
+          VALID_REPO: ${{ steps.valid.outputs.repo }}
+          VALID_FAIR: ${{ steps.valid.outputs.fair }}
           INVALID: ${{ steps.invalid.outputs.valid }}
-          INVALID_INPUTS: ${{ steps.invalid.outputs.inputs }}
+          INVALID_DATA: ${{ steps.invalid.outputs.data }}
           INVALID_OUTCOME: ${{ steps.invalid.outcome }}
         run: |
           test "$VALID" = true
-          test "$VALID_INPUTS" = public
-          test -n "$VALID_SHARING"
-          test "$VALID_SHARING" != unknown
+          test "$VALID_DATA" = public
+          test -n "$VALID_REPO"
+          test "$VALID_REPO" != unknown
+          case $VALID_REPO in open) fair=yes ;; private) fair=no ;; *) fair=partly ;; esac
+          test "$VALID_FAIR" = "$fair"
           test "$INVALID" = false
-          test "$INVALID_INPUTS" = unknown
+          test "$INVALID_DATA" = unknown
           test "$INVALID_OUTCOME" = failure
 
       - name: Check the badges published
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-          SHARING: ${{ steps.valid.outputs.sharing }}
+          REPO: ${{ steps.valid.outputs.repo }}
+          FAIR: ${{ steps.valid.outputs.fair }}
         run: |
           badge() {
             gh api "repos/$GITHUB_REPOSITORY/contents/$1.svg?ref=$BRANCH" \
               --header "Accept: application/vnd.github.raw" | cmp - "badges/$1/$2.svg"
           }
           badge validity valid
-          badge inputs public
-          badge sharing "$SHARING"
+          badge data public
+          badge repo "$REPO"
+          badge fair "$FAIR"
 
       - name: Delete the branch of the badges
         if: always() && github.event_name == 'push'

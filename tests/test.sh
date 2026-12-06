@@ -70,7 +70,7 @@ expect() {
   shift
   : > "$work/output"
   ASTRA_PATH="$work/$name" GITHUB_OUTPUT="$work/output" GITHUB_STEP_SUMMARY=/dev/null \
-    ASTRA_REPOSITORY_FILE="${SHARING:-$root/tests/sharing/open.json}" \
+    ASTRA_REPOSITORY_FILE="${REPOSITORY:-$root/tests/repo/open.json}" \
     bash "$root/verify.sh" > "$work/log" 2>&1 || true
   for line in "$@"; do
     if grep --quiet --line-regexp --fixed-strings "$line" "$work/output"; then
@@ -91,28 +91,28 @@ WEB=00000000-0000-0000-0000-000000000001
 # Validity.
 analysis valid
 published valid
-expect valid valid=true inputs=public
+expect valid valid=true data=public fair=yes
 
 analysis invalid data/missing.csv
 published invalid
-expect invalid valid=false inputs=unknown
+expect invalid valid=false data=unknown fair=unknown
 
 # Inputs in git: as public as the origin.
 analysis git-public data/input.csv
 echo "a,b" > "$work/git-public/data/input.csv"
 published git-public
-expect git-public inputs=public
+expect git-public data=public
 
 analysis git-restricted data/input.csv
 echo "a,b" > "$work/git-restricted/data/input.csv"
 commit git-restricted
 git -C "$work/git-restricted" remote add origin git@example.org:someone/analysis.git
-expect git-restricted inputs=restricted
+expect git-restricted data=restricted fair=partly
 
 analysis git-unpublished data/input.csv
 echo "a,b" > "$work/git-unpublished/data/input.csv"
 commit git-unpublished
-expect git-unpublished inputs=unavailable
+expect git-unpublished data=unavailable fair=no
 
 # Inputs behind git-annex: where the git-annex branch says.
 analysis annex-web data/input.txt
@@ -121,7 +121,7 @@ annex annex-web "aaa/bbb/$KEY.log" "1796573123s 1 $WEB" "1796573123s 1 $CLONE"
 annex annex-web "aaa/bbb/$KEY.log.web" \
   "1796573123s 1 https://raw.githubusercontent.com/astra-project/astra-spec/main/LICENSE"
 published annex-web
-expect annex-web valid=true inputs=public
+expect annex-web valid=true data=public
 
 analysis annex-remote data/input.txt
 annexed annex-remote "$KEY"
@@ -129,13 +129,13 @@ annex annex-remote remote.log \
   "$REMOTE encryption=none name=store rsyncurl=example.org:/srv/annex type=rsync timestamp=1796573123s"
 annex annex-remote "aaa/bbb/$KEY.log" "1796573123s 1 $REMOTE" "1796573123s 1 $CLONE"
 published annex-remote
-expect annex-remote inputs=restricted
+expect annex-remote data=restricted
 
 analysis annex-clone data/input.txt
 annexed annex-clone "$KEY"
 annex annex-clone "aaa/bbb/$KEY.log" "1796573123s 1 $CLONE"
 published annex-clone
-expect annex-clone inputs=unavailable
+expect annex-clone data=unavailable
 
 # Inputs behind Git LFS: what the LFS server says.
 if [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${ASTRA_TOKEN:-}" ]; then
@@ -144,28 +144,28 @@ if [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${ASTRA_TOKEN:-}" ]; then
   git -C "$root" cat-file blob HEAD:tests/lfs/table.csv > "$work/lfs-kept/data/input.csv"
   commit lfs-kept
   git -C "$work/lfs-kept" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-  expect lfs-kept valid=true "inputs=${LFS_EXPECT:?}"
+  expect lfs-kept valid=true "data=${LFS_EXPECT:?}"
 
   analysis lfs-lost data/input.csv
   printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 7\n' 0 \
     > "$work/lfs-lost/data/input.csv"
   commit lfs-lost
   git -C "$work/lfs-lost" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-  expect lfs-lost inputs=unavailable
+  expect lfs-lost data=unavailable
 else
   echo "skip  lfs-kept, lfs-lost: GITHUB_REPOSITORY and ASTRA_TOKEN aren't set"
 fi
 
-# Sharing: what GitHub says of the repository.
-for verdict in open no-topic no-license private; do
-  SHARING="$root/tests/sharing/$verdict.json" expect valid "sharing=$verdict"
+# The repository: what GitHub says of it.
+for verdict in open:yes no-topic:partly no-license:partly private:no; do
+  REPOSITORY="$root/tests/repo/${verdict%:*}.json" expect valid "repo=${verdict%:*}" "fair=${verdict#*:}"
 done
 
-# The badges: one commit on a branch, with an SVG for each axis.
+# The badges: one commit on a branch, with an SVG for each axis and one for FAIR.
 git init --quiet --bare "$work/badges.git"
 ASTRA_BADGES_REMOTE="$work/badges.git" GITHUB_REPOSITORY=someone/analysis GITHUB_SHA=abc \
-  GITHUB_STEP_SUMMARY=/dev/null bash "$root/publish.sh" valid restricted no-topic > "$work/log" 2>&1
-for badge in validity/valid inputs/restricted sharing/no-topic; do
+  GITHUB_STEP_SUMMARY=/dev/null bash "$root/publish.sh" valid restricted no-topic partly > "$work/log" 2>&1
+for badge in validity/valid data/restricted repo/no-topic fair/partly; do
   if git -C "$work/badges.git" cat-file blob "astra-badges:${badge%/*}.svg" 2> /dev/null |
     cmp --silent - "$root/badges/$badge.svg"; then
     echo "ok    badges: ${badge%/*}.svg is $badge.svg"

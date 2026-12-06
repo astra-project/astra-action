@@ -31,8 +31,8 @@ UNKNOWN = "4C4747"  # dark.rule: it isn't known
 # of the action's output.
 BADGES = {
     "validity": ("ASTRA", {"valid": ("valid", MET), "invalid": ("invalid", UNMET)}),
-    "inputs": (
-        "inputs",
+    "data": (
+        "data",
         {
             "public": ("public", MET),
             "restricted": ("restricted", PART),
@@ -40,13 +40,23 @@ BADGES = {
             "unknown": ("unknown", UNKNOWN),
         },
     ),
-    "sharing": (
-        "sharing",
+    "repo": (
+        "repo",
         {
             "open": ("open", MET),
             "no-license": ("no license", PART),
             "no-topic": ("no topic", PART),
             "private": ("private", UNMET),
+            "unknown": ("unknown", UNKNOWN),
+        },
+    ),
+    # The data and the repository in one word.
+    "fair": (
+        "FAIR",
+        {
+            "yes": ("yes", MET),
+            "partly": ("partly", PART),
+            "no": ("no", UNMET),
             "unknown": ("unknown", UNKNOWN),
         },
     ),

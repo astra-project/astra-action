@@ -1,6 +1,6 @@
 """Who can get the content of each input of an ASTRA analysis.
 
-    inputs.py INFO TOP VERDICT
+    data.py INFO TOP VERDICT
 
 INFO is what `astra info --json` prints for the analysis at TOP, the top of its repository. A
 line for each input goes to standard output, and one word to the file VERDICT:

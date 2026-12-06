@@ -4,14 +4,20 @@ Verifies the [ASTRA](https://astra-spec.org) analysis of a repository on GitHub 
 three axes, and gives the repository a badge for each.
 
 ![ASTRA: valid](badges/validity/valid.svg)
-![inputs: public](badges/inputs/public.svg)
-![sharing: open](badges/sharing/open.svg)
+![data: public](badges/data/public.svg)
+![repo: open](badges/repo/open.svg)
 
-| Axis | The question |
+| Badge | The question |
 |---|---|
-| **Validity** | Does the analysis hold to the specification? |
-| **Inputs** | Can anyone get the content of every input? |
-| **Sharing** | Can others find the repository, and reuse it? |
+| **ASTRA** | Does the analysis hold to the specification? |
+| **data** | Can anyone get the content of every input? |
+| **repo** | Can others find the repository, and reuse it? |
+
+A fourth badge, **FAIR**, sums up the data and the repository in one word, for a README that
+shows two badges in place of three:
+
+![ASTRA: valid](badges/validity/valid.svg)
+![FAIR: yes](badges/fair/yes.svg)
 
 ## Use it
 
@@ -32,7 +38,7 @@ jobs:
     uses: astra-project/astra-action/.github/workflows/astra.yml@main
 ```
 
-The job fails when the analysis is invalid, and only then. The inputs and the sharing fail
+The job fails when the analysis is invalid, and only then. The data and the repository fail
 nothing: the badges and the run's summary report them. Each rule broken is an annotation on
 the line that breaks it.
 
@@ -42,14 +48,21 @@ none, call the workflow `with: badges: false`.
 
 ## The badges
 
-A run on the default branch writes the three badges to the branch `astra-badges` of the
+A run on the default branch writes the four badges to the branch `astra-badges` of the
 repository, as one commit that the next run replaces. Add them to the README of the analysis,
 with its repository in place of `OWNER/REPO`:
 
 ```markdown
 [![ASTRA validity](https://github.com/OWNER/REPO/raw/astra-badges/validity.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
-[![ASTRA inputs](https://github.com/OWNER/REPO/raw/astra-badges/inputs.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
-[![ASTRA sharing](https://github.com/OWNER/REPO/raw/astra-badges/sharing.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+[![ASTRA data](https://github.com/OWNER/REPO/raw/astra-badges/data.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+[![ASTRA repository](https://github.com/OWNER/REPO/raw/astra-badges/repo.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+```
+
+Or, with the data and the repository in one badge:
+
+```markdown
+[![ASTRA validity](https://github.com/OWNER/REPO/raw/astra-badges/validity.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
+[![ASTRA FAIR](https://github.com/OWNER/REPO/raw/astra-badges/fair.svg)](https://github.com/OWNER/REPO/actions/workflows/astra.yml)
 ```
 
 The summary of a run that publishes them gives these lines with the repository filled in.
@@ -59,15 +72,19 @@ GitHub serves a branch's files from a cache, so a badge can follow its run by a 
 |---|---|
 | ![ASTRA: valid](badges/validity/valid.svg) | No analysis of the stack breaks a MUST |
 | ![ASTRA: invalid](badges/validity/invalid.svg) | One does |
-| ![inputs: public](badges/inputs/public.svg) | Anyone can get the content of every input |
-| ![inputs: restricted](badges/inputs/restricted.svg) | Every input is kept in a shared place, and one needs access |
-| ![inputs: unavailable](badges/inputs/unavailable.svg) | No shared place is known for one |
-| ![inputs: unknown](badges/inputs/unknown.svg) | The inputs couldn't be judged, as those of an invalid analysis |
-| ![sharing: open](badges/sharing/open.svg) | The repository is public, has an open license and the topic `astra-analysis` |
-| ![sharing: no license](badges/sharing/no-license.svg) | It is public, and GitHub recognises no license in it |
-| ![sharing: no topic](badges/sharing/no-topic.svg) | It is public and licensed, without the topic |
-| ![sharing: private](badges/sharing/private.svg) | It isn't public |
-| ![sharing: unknown](badges/sharing/unknown.svg) | GitHub couldn't be asked |
+| ![data: public](badges/data/public.svg) | Anyone can get the content of every input |
+| ![data: restricted](badges/data/restricted.svg) | Every input is kept in a shared place, and one needs access |
+| ![data: unavailable](badges/data/unavailable.svg) | No shared place is known for one |
+| ![data: unknown](badges/data/unknown.svg) | The inputs couldn't be judged, as those of an invalid analysis |
+| ![repo: open](badges/repo/open.svg) | The repository is public, has an open license and the topic `astra-analysis` |
+| ![repo: no license](badges/repo/no-license.svg) | It is public, and GitHub recognises no license in it |
+| ![repo: no topic](badges/repo/no-topic.svg) | It is public and licensed, without the topic |
+| ![repo: private](badges/repo/private.svg) | It isn't public |
+| ![repo: unknown](badges/repo/unknown.svg) | GitHub couldn't be asked |
+| ![FAIR: yes](badges/fair/yes.svg) | The data is public and the repository is open |
+| ![FAIR: partly](badges/fair/partly.svg) | One of the two is met in part, and neither is unmet |
+| ![FAIR: no](badges/fair/no.svg) | The data is unavailable, or the repository is private |
+| ![FAIR: unknown](badges/fair/unknown.svg) | One of the two isn't known, and the other doesn't settle it |
 
 The label has the charcoal and the mark of the [ASTRA brand](https://github.com/astra-project/brand).
 The verdict is green where the axis is met, the brand's blue ink where it is met in part, red
@@ -81,11 +98,11 @@ where it isn't, and gray where it isn't known.
 is **valid** when no analysis of its stack breaks a MUST of the specification's parse, schema
 and validator rules. `astra validate` runs no recipe and reads no result.
 
-### Inputs
+### The data
 
-The inputs are those that the analyses in the repository declare. An input is a file in git,
-or a stand-in for one: a Git LFS pointer or a git-annex link. Its content is looked for where
-git says it is kept:
+The data is the inputs that the analyses in the repository declare. An input is a file in
+git, or a stand-in for one: a Git LFS pointer or a git-annex link. Its content is looked for
+where git says it is kept:
 
 | The input is | `public` | `restricted` | `unavailable` |
 |---|---|---|---|
@@ -110,7 +127,7 @@ What this doesn't verify:
 The job's token goes to GitHub alone: to the repository's own LFS server, and to no server
 that `.lfsconfig` names.
 
-### Sharing
+### The repository
 
 GitHub is asked three things about the repository, and the badge names the first that fails:
 
@@ -119,6 +136,17 @@ GitHub is asked three things about the repository, and the badge names the first
    [choosealicense.com](https://choosealicense.com/licenses/), which are open ones. A license
    it doesn't recognise counts as none.
 3. **It has the topic `astra-analysis`**, by which registries find the analyses on GitHub.
+
+### FAIR
+
+The FAIR badge is the worse of the data badge and the repo badge: `yes` where both are met,
+`partly` where one is met in part, `no` where one isn't met.
+
+It sums up these two badges, and is no assessment against the
+[FAIR principles](https://www.go-fair.org/fair-principles/). Of what they ask, it looks at
+where an analysis is found (the topic), at who can get the data, and at the license. It looks
+for no persistent identifier. And the principles accept data that asks for access, which
+counts here as met in part.
 
 ## The action
 
@@ -152,8 +180,9 @@ jobs:
 | Output | Meaning |
 |---|---|
 | `valid` | `true` when the analysis is valid, `false` when it breaks a MUST |
-| `inputs` | `public`, `restricted`, `unavailable` or `unknown` |
-| `sharing` | `open`, `no-license`, `no-topic`, `private` or `unknown` |
+| `data` | `public`, `restricted`, `unavailable` or `unknown` |
+| `repo` | `open`, `no-license`, `no-topic`, `private` or `unknown` |
+| `fair` | `yes`, `partly`, `no` or `unknown` |
 
 ## Develop it
 

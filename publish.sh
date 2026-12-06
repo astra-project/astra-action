@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Publish the badges of an ASTRA analysis: one SVG for each axis, with its verdict, as the one
-# commit of a branch of the analysis's repository, which a README shows them from.
+# Publish the badges of an ASTRA analysis: one SVG for each axis, with its verdict, and one
+# for FAIR, as the one commit of a branch of the analysis's repository, which a README shows
+# them from.
 #
-#   publish.sh VALIDITY INPUTS SHARING
+#   publish.sh VALIDITY DATA REPO FAIR
 #
 # Never fails the job: where the branch can't be written, a warning says why.
 set -euo pipefail
@@ -14,13 +15,15 @@ repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
 
 work=$(mktemp -d)
 cp "$here/badges/validity/$1.svg" "$work/validity.svg"
-cp "$here/badges/inputs/$2.svg" "$work/inputs.svg"
-cp "$here/badges/sharing/$3.svg" "$work/sharing.svg"
+cp "$here/badges/data/$2.svg" "$work/data.svg"
+cp "$here/badges/repo/$3.svg" "$work/repo.svg"
+cp "$here/badges/fair/$4.svg" "$work/fair.svg"
 cat > "$work/badges.json" <<EOF
 {
   "validity": "$1",
-  "inputs": "$2",
-  "sharing": "$3",
+  "data": "$2",
+  "repo": "$3",
+  "fair": "$4",
   "commit": "${GITHUB_SHA:-}"
 }
 EOF
@@ -61,8 +64,15 @@ if "${push[@]}"; then
     echo
     echo '```markdown'
     echo "[![ASTRA validity]($repository/raw/$branch/validity.svg)]($runs)"
-    echo "[![ASTRA inputs]($repository/raw/$branch/inputs.svg)]($runs)"
-    echo "[![ASTRA sharing]($repository/raw/$branch/sharing.svg)]($runs)"
+    echo "[![ASTRA data]($repository/raw/$branch/data.svg)]($runs)"
+    echo "[![ASTRA repository]($repository/raw/$branch/repo.svg)]($runs)"
+    echo '```'
+    echo
+    echo "Or, with the data and the repository in one badge:"
+    echo
+    echo '```markdown'
+    echo "[![ASTRA validity]($repository/raw/$branch/validity.svg)]($runs)"
+    echo "[![ASTRA FAIR]($repository/raw/$branch/fair.svg)]($runs)"
     echo '```'
     echo
     echo "</details>"

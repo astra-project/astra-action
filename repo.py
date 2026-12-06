@@ -1,6 +1,6 @@
 """Whether others can find and reuse the repository of an ASTRA analysis on GitHub.
 
-    sharing.py VERDICT
+    repo.py VERDICT
 
 Asks GitHub for the repository the job runs for, prints a line for each of three things, and
 writes one word to the file VERDICT, the first of these that applies:

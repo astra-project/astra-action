@@ -37,14 +37,19 @@ outputs:
   valid:
     description: "`true` when the analysis is valid, `false` when it breaks a MUST."
     value: ${{ steps.verify.outputs.valid }}
-  inputs:
-    description: "Who can get the inputs: `public`, `restricted`, `unavailable` or `unknown`."
-    value: ${{ steps.verify.outputs.inputs }}
-  sharing:
+  data:
+    description: >-
+      Who can get the content of the inputs: `public`, `restricted`, `unavailable` or
+      `unknown`.
+    value: ${{ steps.verify.outputs.data }}
+  repo:
     description: >-
       Whether others can find and reuse the repository: `open`, `no-license`, `no-topic`,
       `private` or `unknown`.
-    value: ${{ steps.verify.outputs.sharing }}
+    value: ${{ steps.verify.outputs.repo }}
+  fair:
+    description: "The data and the repository in one word: `yes`, `partly`, `no` or `unknown`."
+    value: ${{ steps.verify.outputs.fair }}
 
 runs:
   using: composite
