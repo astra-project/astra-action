@@ -1,0 +1,39 @@
+# The reusable workflow: validates the ASTRA analysis of the repository that calls it.
+#
+#   jobs:
+#     astra:
+#       uses: astra-project/astra-action/.github/workflows/astra.yml@main
+name: ASTRA
+
+on:  # yamllint disable-line rule:truthy
+  workflow_call:
+    outputs:
+      valid:
+        description: "`true` when the analysis is valid, `false` when it breaks a MUST."
+        value: ${{ jobs.validate.outputs.valid }}
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      valid: ${{ steps.astra.outputs.valid }}
+
+    steps:
+      # The whole history, as a rule can name any commit of it, and the submodules, as an
+      # analysis can be one.
+      - name: Check out the analysis
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
+      # This repository's action, at the commit of this workflow.
+      - name: Validate the analysis
+        id: astra
+        uses: $/

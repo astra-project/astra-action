@@ -1,0 +1,41 @@
+name: ASTRA analysis
+description: Validate the ASTRA analysis of a repository with astra-tools.
+author: ASTRA Project
+branding:
+  icon: check-circle
+  color: gray-dark
+
+inputs:
+  path:
+    description: The folder of the analysis, which is the top of its repository.
+    required: false
+    default: "."
+  version:
+    description: >-
+      The astra-tools to validate with: a version (`0.3.0`) or a version specifier
+      (`>=0.3,<0.4`). By default, the newest release of the line that reads ASTRA 0.1.
+    required: false
+    default: ""
+
+outputs:
+  valid:
+    description: "`true` when the analysis is valid, `false` when it breaks a MUST."
+    value: ${{ steps.validate.outputs.valid }}
+
+runs:
+  using: composite
+  steps:
+    # No cache: the analysis's repository keeps its own, and astra-tools installs in seconds.
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+
+    - name: Validate the analysis
+      id: validate
+      shell: bash
+      env:
+        ASTRA_PATH: ${{ inputs.path }}
+        ASTRA_TOOLS_VERSION: ${{ inputs.version }}
+        NO_COLOR: "1"
+      run: bash "$GITHUB_ACTION_PATH/validate.sh"

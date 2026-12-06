@@ -1,0 +1,5 @@
+spec_version: "0.1.0"
+label: An invalid analysis
+inputs:
+  data:
+    path: data.csv
