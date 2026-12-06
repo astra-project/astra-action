@@ -1,5 +1,5 @@
 name: ASTRA analysis
-description: Validate the ASTRA analysis of a repository with astra-tools.
+description: Verify the ASTRA analysis of a repository, and give it badges.
 author: ASTRA Project
 branding:
   icon: check-circle
@@ -16,11 +16,35 @@ inputs:
       (`>=0.3,<0.4`). By default, the newest release of the line that reads ASTRA 0.1.
     required: false
     default: ""
+  badges:
+    description: >-
+      `true` to publish the badges to a branch of the repository, which needs a token that
+      can write its contents.
+    required: false
+    default: "false"
+  badges-branch:
+    description: The branch the badges are published to. It is written over at each run.
+    required: false
+    default: astra-badges
+  token:
+    description: >-
+      The token that asks GitHub about the repository and its Git LFS objects, and writes
+      the badges.
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   valid:
     description: "`true` when the analysis is valid, `false` when it breaks a MUST."
-    value: ${{ steps.validate.outputs.valid }}
+    value: ${{ steps.verify.outputs.valid }}
+  inputs:
+    description: "Who can get the inputs: `public`, `restricted`, `unavailable` or `unknown`."
+    value: ${{ steps.verify.outputs.inputs }}
+  sharing:
+    description: >-
+      Whether others can find and reuse the repository: `open`, `no-license`, `no-topic`,
+      `private` or `unknown`.
+    value: ${{ steps.verify.outputs.sharing }}
 
 runs:
   using: composite
@@ -31,12 +55,14 @@ runs:
       with:
         enable-cache: false
 
-    - name: Validate the analysis
-      id: validate
+    - name: Verify the analysis
+      id: verify
       shell: bash
       env:
         ASTRA_PATH: ${{ inputs.path }}
         ASTRA_TOOLS_VERSION: ${{ inputs.version }}
-        ASTRA_PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+        ASTRA_BADGES: ${{ inputs.badges }}
+        ASTRA_BADGES_BRANCH: ${{ inputs.badges-branch }}
+        ASTRA_TOKEN: ${{ inputs.token }}
         NO_COLOR: "1"
-      run: bash "$GITHUB_ACTION_PATH/validate.sh"
+      run: bash "$GITHUB_ACTION_PATH/verify.sh"

@@ -9,9 +9,37 @@ permissions:
   contents: read
 
 jobs:
-  action:
-    name: A valid and an invalid analysis
+  axes:
+    name: The three axes
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the action
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # The Git LFS cases ask this repository's LFS server, which answers anyone only when
+      # the repository is public.
+      - name: Run the tests
+        env:
+          ASTRA_TOKEN: ${{ github.token }}
+          LFS_EXPECT: ${{ github.event.repository.private && 'restricted' || 'public' }}
+        run: tests/test.sh
+
+  action:
+    name: The action
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # publishes the badges to a branch, and deletes it
+
+    env:
+      BRANCH: astra-badges-test-${{ github.run_id }}
 
     steps:
       - name: Check out the action
@@ -34,31 +62,59 @@ jobs:
             git -C "$RUNNER_TEMP/$analysis" commit --quiet --message files
           done
 
-      - name: Validate the valid analysis
+      # A pull request from a fork can't write a branch, so only a push publishes.
+      - name: Verify the valid analysis
         id: valid
         uses: ./
         with:
           path: ${{ runner.temp }}/valid
+          badges: ${{ github.event_name == 'push' }}
+          badges-branch: ${{ env.BRANCH }}
 
-      - name: Validate the invalid analysis
+      - name: Verify the invalid analysis
         id: invalid
         continue-on-error: true
         uses: ./
         with:
           path: ${{ runner.temp }}/invalid
 
-      - name: Check the two verdicts
+      # The sharing is this repository's, which GitHub is asked about: any verdict but
+      # `unknown` shows that it answered.
+      - name: Check the verdicts
         env:
           VALID: ${{ steps.valid.outputs.valid }}
+          VALID_INPUTS: ${{ steps.valid.outputs.inputs }}
+          VALID_SHARING: ${{ steps.valid.outputs.sharing }}
           INVALID: ${{ steps.invalid.outputs.valid }}
+          INVALID_INPUTS: ${{ steps.invalid.outputs.inputs }}
           INVALID_OUTCOME: ${{ steps.invalid.outcome }}
         run: |
           test "$VALID" = true
+          test "$VALID_INPUTS" = public
+          test -n "$VALID_SHARING"
+          test "$VALID_SHARING" != unknown
           test "$INVALID" = false
+          test "$INVALID_INPUTS" = unknown
           test "$INVALID_OUTCOME" = failure
 
-      # The README gives the badge by hand: its logo is the one the action gives.
-      - name: Check the README's badge
+      - name: Check the badges published
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARING: ${{ steps.valid.outputs.sharing }}
         run: |
-          logo=$(base64 < badge-logo.svg | tr -d '\n' | sed 's/+/%2B/g; s|/|%2F|g; s/=/%3D/g')
-          grep --quiet --fixed-strings "logo=data:image/svg%2Bxml;base64,$logo)" README.md
+          badge() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/$1.svg?ref=$BRANCH" \
+              --header "Accept: application/vnd.github.raw" | cmp - "badges/$1/$2.svg"
+          }
+          badge validity valid
+          badge inputs public
+          badge sharing "$SHARING"
+
+      - name: Delete the branch of the badges
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
+          || echo "No branch to delete."

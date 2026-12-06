@@ -1,31 +1,52 @@
-# The reusable workflow: validates the ASTRA analysis of the repository that calls it.
+# The reusable workflow: verifies the ASTRA analysis of the repository that calls it, and
+# publishes its badges from a run on the default branch.
 #
 #   jobs:
 #     astra:
+#       permissions:
+#         contents: write
 #       uses: astra-project/astra-action/.github/workflows/astra.yml@main
 name: ASTRA
 
 on:  # yamllint disable-line rule:truthy
   workflow_call:
+    inputs:
+      badges:
+        description: Publish the badges, from a run on the default branch.
+        type: boolean
+        required: false
+        default: true
     outputs:
       valid:
         description: "`true` when the analysis is valid, `false` when it breaks a MUST."
-        value: ${{ jobs.validate.outputs.valid }}
+        value: ${{ jobs.verify.outputs.valid }}
+      inputs:
+        description: "Who can get the inputs: `public`, `restricted`, `unavailable` or `unknown`."
+        value: ${{ jobs.verify.outputs.inputs }}
+      sharing:
+        description: >-
+          Whether others can find and reuse the repository: `open`, `no-license`, `no-topic`,
+          `private` or `unknown`.
+        value: ${{ jobs.verify.outputs.sharing }}
 
-permissions: {}
+# No permissions are set here: the job has those of the job that calls it. It reads the
+# contents, and writes them to publish the badges. A workflow that is called can't ask for
+# more than its caller gives: asking here would stop, before it starts, the run of a caller
+# that doesn't give `contents: write`. Without it, the badges aren't published, and a
+# warning says so.
 
 jobs:
-  validate:
-    name: Validate
+  verify:
+    name: Verify
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     outputs:
       valid: ${{ steps.astra.outputs.valid }}
+      inputs: ${{ steps.astra.outputs.inputs }}
+      sharing: ${{ steps.astra.outputs.sharing }}
 
     steps:
       # The whole history, as a rule can name any commit of it, and the submodules, as an
-      # analysis can be one.
+      # analysis can be one. A Git LFS pointer stays a pointer: no content is downloaded.
       - name: Check out the analysis
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +54,12 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      # This repository's action, at the commit of this workflow.
-      - name: Validate the analysis
+      # This repository's action, at the commit of this workflow. The badges are those of
+      # the default branch: no other run publishes them.
+      - name: Verify the analysis
         id: astra
         uses: $/
+        with:
+          badges: >-
+            ${{ inputs.badges
+            && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
