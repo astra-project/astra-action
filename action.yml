@@ -1,4 +1,4 @@
-name: ASTRA analysis
+name: Verify ASTRA analysis
 description: Verify the ASTRA analysis of a repository, and give it badges.
 author: ASTRA Project
 branding:
