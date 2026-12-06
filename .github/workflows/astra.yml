@@ -5,7 +5,7 @@
 #     astra:
 #       permissions:
 #         contents: write
-#       uses: astra-project/astra-action/.github/workflows/astra.yml@main
+#       uses: astra-project/astra-action/.github/workflows/astra.yml@v1
 name: ASTRA
 
 on:  # yamllint disable-line rule:truthy

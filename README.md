@@ -35,7 +35,7 @@ jobs:
   astra:
     permissions:
       contents: write
-    uses: astra-project/astra-action/.github/workflows/astra.yml@main
+    uses: astra-project/astra-action/.github/workflows/astra.yml@v1
 ```
 
 The job fails when the analysis is invalid, and only then. The data and the repository fail
@@ -164,7 +164,7 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
-      - uses: astra-project/astra-action@main
+      - uses: astra-project/astra-action@v1
         with:
           badges: ${{ github.ref == 'refs/heads/main' }}
 ```
